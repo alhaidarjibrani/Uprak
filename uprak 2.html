@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UQI - Udara Qualitas Index | Proyek Siswa Kelas 9 SMP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Fredoka"', 'sans-serif'],
+                    },
+                    colors: {
+                        skyTop: '#BDE0FE',
+                        skyMid: '#D8EEFE',
+                        skyBottom: '#93C5FD',
+                        slateNavy: '#2C4257',
+                        slateTeal: '#548293',
+                    },
+                    animation: {
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'float-slower': 'float 12s ease-in-out infinite reverse',
+                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) translateX(0px)' },
+                            '50%': { transform: 'translateY(-8px) translateX(10px)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.03)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* =========================================================
+           CSS SPLASH SCREEN (4 UNSUR TRANSFORMASI GEOMETRI)
+           ========================================================= */
+        #splash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, #092642 0%, #104a7e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+
+        #splash-overlay.splash-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* 1. DILATASI (Pembesaran dari pusat) pada Lingkaran Utama */
+        .splash-logo-wrapper {
+            width: 210px;
+            height: 210px;
+            animation: dilatasiLogo 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.4));
+        }
+
+        @keyframes dilatasiLogo {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 2. ROTASI (Perputaran) pada Bola Dunia */
+        .splash-earth-group {
+            transform-origin: 92px 92px;
+            animation: rotasiBumi 2.2s ease-out forwards;
+        }
+
+        @keyframes rotasiBumi {
+            0% { transform: rotate(-180deg) scale(0.5); opacity: 0; }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
+        }
+
+        /* 3. REFLEKSI (Pencerminan Horizontal) pada Daun */
+        .splash-leaf-group {
+            transform-origin: 145px 120px;
+            opacity: 0;
+            animation: refleksiDaun 1.4s ease-out 0.5s forwards;
+        }
+
+        @keyframes refleksiDaun {
+            0% { transform: scaleX(-1) translateX(-40px); opacity: 0; }
+            60% { transform: scaleX(1.05); opacity: 1; }
+            100% { transform: scaleX(1); opacity: 1; }
+        }
+
+        /* 4. TRANSLASI (Pergeseran Linier) pada Dua Garis Gelombang */
+        .splash-wave-1 {
+            opacity: 0;
+            animation: translasiGelombang1 1.1s ease-out 0.8s forwards;
+        }
+
+        .splash-wave-2 {
+            opacity: 0;
+            animation: translasiGelombang2 1.1s ease-out 1s forwards;
+        }
+
+        @keyframes translasiGelombang1 {
+            0% { transform: translate(-60px, 20px); opacity: 0; }
+            100% { transform: translate(0, 0); opacity: 1; }
+        }
+
+        @keyframes translasiGelombang2 {
+            0% { transform: translate(60px, 20px); opacity: 0; }
+            100% { transform: translate(0, 0); opacity: 1; }
+        }
+
+        .splash-fade-up {
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           CSS HALAMAN UTAMA UQI
+           ========================================================= */
+        .custom-scrollbar::-webkit-scrollbar { height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.4); border-radius: 999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #548293; border-radius: 999px; }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #2C4257;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            margin-top: -7px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #7ED957 0%, #FFDE59 20%, #FF914D 35%, #FF5757 50%, #CB6CE6 70%, #8C1D40 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-[#BCE0FD] via-[#D6ECFF] to-[#8FB8D8] text-slateNavy relative overflow-x-hidden flex flex-col justify-between selection:bg-slateNavy selection:text-white">
+
+    <!-- =========================================================
+         SPLASH SCREEN OVERLAY (TRANSFORMASI GEOMETRI)
+         ========================================================= -->
+    <div id="splash-overlay">
+        <div id="splash-content" class="flex flex-col items-center text-center px-4">
+            <div class="splash-logo-wrapper">
+                <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="splashBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0a65a6" />
+                            <stop offset="100%" stop-color="#0d3559" />
+                        </linearGradient>
+                        <clipPath id="splashEarthClip">
+                            <circle cx="92" cy="92" r="46" />
+                        </clipPath>
+                    </defs>
+
+                    <circle cx="100" cy="100" r="92" fill="url(#splashBgGrad)" stroke="#e0f2fe" stroke-width="6" />
+
+                    <g class="splash-earth-group">
+                        <circle cx="92" cy="92" r="46" fill="#38bdf8" />
+                        <g clip-path="url(#splashEarthClip)">
+                            <path d="M52,65 Q75,55 85,75 Q92,90 75,105 Q60,118 68,135 L42,135 Z" fill="#4ade80" />
+                            <path d="M105,72 Q125,68 130,90 Q135,112 115,122 Q98,118 102,95 Z" fill="#4ade80" />
+                        </g>
+                    </g>
+
+                    <path class="splash-wave-1" d="M35,147 Q72,140 108,151" fill="none" stroke="#bae6fd" stroke-width="7.5" stroke-linecap="round" />
+                    <path class="splash-wave-2" d="M48,165 Q86,158 122,171" fill="none" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round" />
+
+                    <g class="splash-leaf-group">
+                        <path d="M106,143 C106,102 142,84 182,84 C182,126 154,154 106,143 Z" 
+                              fill="#4ade80" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round" />
+                        <path d="M111,140 Q142,115 175,90" 
+                              fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+                    </g>
+                </svg>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wider mt-5 splash-fade-up" style="animation-delay: 1.2s;">
+                UQI - UDARA QUALITAS INDEX
+            </h1>
+            <p class="text-sky-200 text-xs sm:text-sm mt-1 splash-fade-up" style="animation-delay: 1.4s;">
+                Animasi Logo Menggunakan 4 Unsur Transformasi Geometri
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-2 mt-4 max-w-md">
+                <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs splash-fade-up" style="animation-delay: 1.5s;">1. Dilatasi (Lingkaran)</span>
+                <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs splash-fade-up" style="animation-delay: 1.7s;">2. Rotasi (Bumi)</span>
+                <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs splash-fade-up" style="animation-delay: 1.9s;">3. Refleksi (Daun)</span>
+                <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs splash-fade-up" style="animation-delay: 2.1s;">4. Translasi (Gelombang)</span>
+            </div>
+
+            <button onclick="closeSplash()" class="mt-6 px-5 py-2 bg-sky-400 hover:bg-sky-300 text-slate-900 font-bold text-xs sm:text-sm rounded-xl shadow-lg transition cursor-pointer splash-fade-up" style="animation-delay: 2.3s;">
+                Masuk ke Aplikasi →
+            </button>
+        </div>
+    </div>
+
+    <!-- Dekorasi Awan Latar Belakang (SVG) -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <svg class="w-40 md:w-56 text-white/80 absolute top-6 -left-8 animate-float-slow" viewBox="0 0 200 80" fill="currentColor">
+            <path d="M45 70h115c16.5 0 30-11.2 30-25 0-12.6-11.2-23-25.8-24.7C159.2 8.7 146.5 0 131.5 0c-13.2 0-24.8 6.8-30.5 16.8C96.3 13.7 90.4 12 84 12c-15.5 0-28.2 10.6-30.6 24.4C39.8 38.4 30 48.2 30 60c0 5.5 6.7 10 15 10z"/>
+        </svg>
+        <svg class="w-48 md:w-64 text-white/85 absolute top-10 right-4 md:right-16 animate-float-slower" viewBox="0 0 200 80" fill="currentColor">
+            <path d="M35 72h130c15 0 27-10 27-22.5 0-11.4-10.1-20.8-23.3-22.3C164.2 15.8 152.7 8 139.2 8c-11.9 0-22.4 6.1-27.5 15.1C107.5 20.3 102.2 18.8 96.4 18.8c-14 0-25.5 9.6-27.6 22C56.5 42.6 47.6 51.5 47.6 62c0 5.5-5.6 10-12.6 10z"/>
+        </svg>
+        <svg class="w-36 md:w-48 text-white/60 absolute top-1/2 left-6 animate-float-slower" viewBox="0 0 200 80" fill="currentColor">
+            <path d="M45 70h115c16.5 0 30-11.2 30-25 0-12.6-11.2-23-25.8-24.7C159.2 8.7 146.5 0 131.5 0c-13.2 0-24.8 6.8-30.5 16.8C96.3 13.7 90.4 12 84 12c-15.5 0-28.2 10.6-30.6 24.4C39.8 38.4 30 48.2 30 60c0 5.5 6.7 10 15 10z"/>
+        </svg>
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <main class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-4">
+        
+        <!-- 1. HEADER & PEMILIH DAERAH (DROPDOWN) -->
+        <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+            <div class="flex items-start sm:items-center gap-3.5 sm:gap-4">
+                <div class="shrink-0 bg-white/90 backdrop-blur-md p-2 rounded-2xl shadow-md border-2 border-white flex flex-col items-center justify-center w-20 h-20 sm:w-24 sm:h-24">
+                    <svg viewBox="0 0 100 100" class="w-13 h-13 sm:w-16 sm:h-16 drop-shadow-xs" aria-label="Logo Resmi UQI">
+                        <defs>
+                            <linearGradient id="uqiShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0284C7"/>
+                                <stop offset="100%" stop-color="#2C4257"/>
+                            </linearGradient>
+                            <linearGradient id="uqiLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#86EFAC"/>
+                                <stop offset="100%" stop-color="#16A34A"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="46" r="38" fill="url(#uqiShieldGrad)" stroke="#E0F2FE" stroke-width="3"/>
+                        <circle cx="46" cy="44" r="21" fill="#38BDF8"/>
+                        <path d="M36 30 C42 29, 47 33, 45 39 C43 44, 37 43, 36 49 C35 55, 42 58, 40 62 C33 60, 27 53, 27 44 C27 36, 31 31, 36 30 Z" fill="#4ADE80"/>
+                        <path d="M53 33 C59 36, 62 42, 60 49 C58 54, 53 57, 49 55 C47 53, 50 47, 49 43 C48 38, 50 34, 53 33 Z" fill="#4ADE80"/>
+                        <path d="M52 62 C52 44, 72 36, 82 38 C82 54, 70 66, 52 62 Z" fill="url(#uqiLeafGrad)" stroke="#FFFFFF" stroke-width="2"/>
+                        <path d="M53 61 Q66 51 79 41" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M22 66 Q38 62 50 67" fill="none" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M26 73 Q40 70 54 74" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <span class="font-display font-extrabold text-xs sm:text-sm tracking-widest text-slateNavy leading-none mt-0.5">
+                        UQI
+                    </span>
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <div class="inline-flex items-center gap-2 bg-white/75 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold text-slateTeal shadow-xs">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            PROYEK EDUKASI IPA & INFORMATIKA • KELAS 9 SMP
+                        </div>
+                        <button onclick="replaySplash()" class="inline-flex items-center gap-1 bg-slateNavy hover:bg-slateTeal text-white px-2.5 py-1 rounded-full text-[11px] font-bold shadow-xs transition cursor-pointer" title="Lihat kembali animasi 4 unsur Transformasi Geometri">
+                            <span>✨ Putar Ulang Intro</span>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                        <h1 class="font-display text-2xl sm:text-3xl md:text-[40px] font-bold tracking-tight text-slateNavy drop-shadow-xs leading-tight">
+                            UQI - UDARA QUALITAS INDEX
+                        </h1>
+                        <span class="font-display text-sm sm:text-base font-bold text-slateTeal tracking-wide uppercase">
+                            INDONESIA UQI
+                        </span>
+                    </div>
+                    <p class="text-slateNavy/85 text-xs sm:text-sm md:text-base font-medium mt-0.5">
+                        Pemantauan Kualitas Udara, Alasan Pencemaran & Dampak Kesehatan Jika Dihirup
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white/85 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl shadow-md border border-white/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:min-w-[350px]">
+                <div class="flex-1">
+                    <label for="citySelect" class="block text-xs font-extrabold uppercase tracking-wider text-slateTeal mb-1">
+                        📍 Pilih Daerah / Kota di Indonesia:
+                    </label>
+                    <div class="relative">
+                        <select id="citySelect" class="w-full appearance-none bg-slate-50 hover:bg-white border-2 border-slateTeal/30 focus:border-slateNavy rounded-xl px-3.5 py-2.5 pr-10 font-bold text-slateNavy text-sm sm:text-base transition cursor-pointer outline-none shadow-inner">
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slateNavy">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. PANEL STATUS DAERAH TERPILIH (DINAMIS) -->
+        <section id="statusCard" class="bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-7 shadow-xl border-2 border-white mb-7 transition-all duration-300">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-center justify-center gap-4 bg-slate-50/95 p-5 rounded-2xl border border-slate-200/80 text-center">
+                    <div id="heroFaceContainer" class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center animate-pulse-soft drop-shadow-md">
+                    </div>
+
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slateTeal block" id="regionProvince">
+                            JAWA TIMUR
+                        </span>
+                        <h2 id="regionName" class="font-display text-2xl sm:text-3xl font-bold text-slateNavy leading-tight">
+                            Tuban
+                        </h2>
+                        
+                        <div class="mt-2 flex items-baseline justify-center gap-2">
+                            <span id="uqiScoreDisplay" class="font-display text-5xl sm:text-6xl font-bold tracking-tight text-slateNavy">
+                                87
+                            </span>
+                            <span class="text-xs font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slateNavy">
+                                SKOR UQI
+                            </span>
+                        </div>
+
+                        <div class="mt-3">
+                            <span id="categoryBadge" class="inline-block px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold tracking-wide shadow-sm">
+                                Sedang (51 - 100)
+                            </span>
+                        </div>
+
+                        <div class="mt-3">
+                            <span id="pollutantTag" class="inline-flex items-center gap-1 text-xs font-bold bg-white px-3 py-1 rounded-lg border border-slate-200 text-slateNavy shadow-2xs">
+                                Polutan Utama: PM2.5 & NO₂
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 flex flex-col justify-between space-y-3.5">
+                    
+                    <div id="safetyBanner" class="flex items-center gap-3.5 p-4 rounded-2xl border-2 transition-colors duration-300">
+                        <div id="safetyIcon" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white font-bold text-xl shadow-sm">
+                            ✓
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-widest opacity-80">
+                                STATUS KELAYAKAN UDARA:
+                            </div>
+                            <h3 id="safetyHeadline" class="font-display text-lg sm:text-xl md:text-2xl font-bold leading-snug">
+                                MASIH AMAN UNTUK DIHIRUP
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="bg-sky-50/80 rounded-2xl p-4 border border-sky-200/80 flex flex-col justify-between">
+                            <div>
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slateTeal flex items-center gap-1.5">
+                                    <span>🔬</span> Alasan Kondisi Udara
+                                </h4>
+                                <p id="reasonText" class="text-sm text-slateNavy/90 leading-relaxed mt-1.5 font-medium">
+                                    Memuat analisis kualitas udara...
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="impactCard" class="bg-amber-50/90 rounded-2xl p-4 border-2 border-amber-200/90 flex flex-col justify-between transition-colors duration-300">
+                            <div>
+                                <h4 id="impactTitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                                    <span>🫁</span> Dampak Bagi Tubuh Jika Dihirup
+                                </h4>
+                                <p id="healthImpactText" class="text-sm text-slateNavy/95 leading-relaxed mt-1.5 font-semibold">
+                                    Memuat dampak kesehatan...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 rounded-2xl px-4 py-3 border border-slate-200/90 text-xs sm:text-sm text-slateNavy flex items-start sm:items-center gap-2.5 shadow-2xs">
+                        <span class="text-lg leading-none shrink-0">💡</span>
+                        <div>
+                            <span class="font-extrabold text-slateTeal">Saran Pencegahan & Aktivitas: </span>
+                            <span id="adviceText" class="font-medium">Tetap jaga kesehatan.</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-100/90 px-4 py-3 rounded-2xl border border-slate-200/80">
+                        <div class="flex items-center justify-between text-xs font-bold text-slateNavy mb-2">
+                            <span class="flex items-center gap-1.5">
+                                🎛️ <span>Simulasi Uji Coba Manual (Geser skor 0 - 500):</span>
+                            </span>
+                            <span id="sliderValueLabel" class="bg-slateNavy text-white px-2.5 py-0.5 rounded-md font-mono">
+                                UQI: 87
+                            </span>
+                        </div>
+                        <input id="uqiSlider" type="range" min="0" max="500" value="87" class="w-full appearance-none bg-transparent focus:outline-none">
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TABEL REFERENSI HORIZONTAL -->
+        <section class="bg-white/75 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-lg border-2 border-white/90 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slateNavy flex items-center gap-2">
+                    <span>📊</span> Tabel Referensi 6 Tingkatan UQI
+                </h3>
+                <p class="text-xs font-semibold text-slateTeal">
+                    *Klik salah satu kolom tingkatan di bawah untuk melihat alasan & dampaknya jika dihirup
+                </p>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar pb-2">
+                <div class="min-w-[840px] grid grid-cols-7 gap-0 items-stretch">
+                    <div class="col-span-1 flex flex-col justify-between pr-3 py-1 space-y-3">
+                        <div class="bg-slateTeal text-white font-bold text-xs sm:text-sm rounded-lg px-3 py-3 flex items-center justify-center text-center shadow-sm h-12">
+                            UQI Colour
+                        </div>
+                        <div class="bg-slateTeal text-white font-bold text-[11px] sm:text-xs rounded-lg px-2 py-3 flex flex-col items-center justify-center text-center shadow-sm h-24 leading-tight">
+                            <span class="opacity-85 text-[10px] font-semibold">Udara Qualitas Index</span>
+                            <span class="mt-0.5">LEVEL OF HEALTH CONCERN</span>
+                        </div>
+                        <div class="bg-slateTeal text-white font-bold text-xs sm:text-sm rounded-lg px-3 py-3 flex items-center justify-center text-center shadow-sm h-28">
+                            FACE ICON
+                        </div>
+                    </div>
+
+                    <div id="referenceColumns" class="col-span-6 grid grid-cols-6 divide-x-2 divide-slateTeal/40">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 4. BAGIAN BAWAH (SILUET KOTA & FOOTER) -->
+    <footer class="relative w-full mt-4 pt-10 overflow-hidden">
+        <div class="w-full relative">
+            <svg class="w-full h-36 sm:h-48 md:h-56 text-[#6B93B2] block" viewBox="0 0 1440 220" preserveAspectRatio="none" fill="currentColor">
+                <path fill="#7FA5C3" d="M0,220 L0,130 L45,130 L45,95 L95,95 L95,140 L140,140 L140,70 L195,70 L195,120 L250,120 L250,85 L310,85 L310,150 L370,150 L370,60 L430,60 L430,115 L490,115 L490,90 L550,90 L550,135 L620,135 L620,75 L680,75 L680,125 L750,125 L750,55 L815,55 L815,110 L880,110 L880,80 L945,80 L945,130 L1010,130 L1010,40 L1065,40 L1065,20 L1085,20 L1085,40 L1115,40 L1115,105 L1180,105 L1180,65 L1245,65 L1245,120 L1310,120 L1310,85 L1380,85 L1380,125 L1440,125 L1440,220 Z"/>
+                <path fill="#6289A8" d="M0,220 L0,155 L60,155 L60,115 L120,115 L120,165 L180,165 L180,100 L240,100 L240,145 L305,145 L305,110 L365,110 L365,160 L440,160 L440,95 L510,95 L510,140 L580,140 L580,105 L650,105 L650,155 L720,155 L720,85 L790,85 L790,135 L860,135 L860,95 L930,95 L930,145 L1000,145 L1000,70 L1075,70 L1075,130 L1145,130 L1145,90 L1215,90 L1215,145 L1290,145 L1290,105 L1365,105 L1365,150 L1440,150 L1440,220 Z"/>
+                <g fill="#D8EEFE" opacity="0.55">
+                    <rect x="75" y="130" width="6" height="6"/><rect x="88" y="130" width="6" height="6"/><rect x="75" y="144" width="6" height="6"/>
+                    <rect x="195" y="115" width="7" height="7"/><rect x="210" y="115" width="7" height="7"/><rect x="195" y="130" width="7" height="7"/>
+                    <rect x="455" y="110" width="7" height="7"/><rect x="470" y="110" width="7" height="7"/><rect x="455" y="125" width="7" height="7"/>
+                    <rect x="740" y="100" width="7" height="7"/><rect x="755" y="100" width="7" height="7"/><rect x="740" y="115" width="7" height="7"/>
+                    <rect x="1020" y="85" width="8" height="8"/><rect x="1038" y="85" width="8" height="8"/><rect x="1020" y="102" width="8" height="8"/><rect x="1038" y="102" width="8" height="8"/>
+                    <rect x="1165" y="105" width="7" height="7"/><rect x="1182" y="105" width="7" height="7"/>
+                </g>
+            </svg>
+
+            <div class="bg-[#6289A8] pb-8 pt-2 px-4 sm:px-6 text-white">
+                <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+                    
+                    <div class="flex flex-col sm:flex-row items-center gap-4 bg-white/10 backdrop-blur-xs px-5 py-3.5 rounded-2xl border border-white/20">
+                        <div class="w-32 h-24 shrink-0">
+                            <svg viewBox="0 0 180 120" class="w-full h-full drop-shadow-sm" aria-label="Dua siswa memakai masker respirator">
+                                <g transform="translate(8, 4)">
+                                    <path d="M18 82 Q42 74 66 82 L72 116 L12 116 Z" fill="#10B981"/>
+                                    <circle cx="42" cy="44" r="26" fill="#FAD7B8"/>
+                                    <path d="M16 42 C15 16, 69 16, 68 42 C63 30, 52 28, 42 30 C32 28, 21 30, 16 42 Z" fill="#8D451D"/>
+                                    <rect x="20" y="34" width="44" height="34" rx="12" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+                                    <ellipse cx="32" cy="43" rx="7" ry="5.5" fill="#E0F2FE" stroke="#475569" stroke-width="1.5"/>
+                                    <ellipse cx="52" cy="43" rx="7" ry="5.5" fill="#E0F2FE" stroke="#475569" stroke-width="1.5"/>
+                                    <circle cx="32" cy="43" r="2.2" fill="#2C4257"/>
+                                    <circle cx="52" cy="43" r="2.2" fill="#2C4257"/>
+                                    <circle cx="42" cy="58" r="7" fill="#64748B" stroke="#334155" stroke-width="1.5"/>
+                                    <circle cx="24" cy="60" r="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                                    <circle cx="60" cy="60" r="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                                </g>
+                                <g transform="translate(92, 6)">
+                                    <path d="M14 42 C10 18, 74 18, 70 42 L74 84 L10 84 Z" fill="#9A4E24"/>
+                                    <path d="M18 80 Q42 72 66 80 L72 114 L12 114 Z" fill="#059669"/>
+                                    <circle cx="42" cy="43" r="25" fill="#FAD7B8"/>
+                                    <path d="M17 40 C18 18, 66 18, 67 40 C58 29, 48 28, 42 30 C36 28, 26 29, 17 40 Z" fill="#8D451D"/>
+                                    <rect x="21" y="33" width="42" height="33" rx="12" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+                                    <ellipse cx="32" cy="42" rx="7" ry="5.5" fill="#E0F2FE" stroke="#475569" stroke-width="1.5"/>
+                                    <ellipse cx="52" cy="42" rx="7" ry="5.5" fill="#E0F2FE" stroke="#475569" stroke-width="1.5"/>
+                                    <circle cx="32" cy="42" r="2.2" fill="#2C4257"/>
+                                    <circle cx="52" cy="42" r="2.2" fill="#2C4257"/>
+                                    <circle cx="42" cy="57" r="7" fill="#64748B" stroke="#334155" stroke-width="1.5"/>
+                                    <circle cx="24" cy="59" r="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                                    <circle cx="60" cy="59" r="6" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="text-xs sm:text-sm text-center sm:text-left">
+                            <p class="font-display font-bold text-base text-white">Lindungi Paru-Paru Kita Bersama!</p>
+                            <p class="text-sky-100 leading-relaxed mt-0.5">
+                                Media edukasi siswa Kelas 9 SMP untuk mengenali indeks kualitas udara (UQI), penyebab pencemaran, serta dampak kesehatannya bagi sistem pernapasan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center md:items-end shrink-0">
+                        <div class="flex items-center font-display font-bold text-6xl sm:text-7xl tracking-tight text-slateNavy select-none leading-none drop-shadow-sm">
+                            <span>U</span>
+                            <span class="relative inline-flex items-center justify-center mx-0.5">
+                                <span>Q</span>
+                                <svg class="w-9 h-9 sm:w-11 sm:h-11 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 64 64">
+                                    <circle cx="32" cy="32" r="26" fill="#1D9BF0" stroke="#2C4257" stroke-width="3"/>
+                                    <path d="M22 14 C28 14, 34 18, 32 24 C30 29, 23 28, 22 34 C21 40, 29 43, 27 49 C22 48, 15 41, 15 32 C15 23, 18 17, 22 14 Z" fill="#6BCB3D"/>
+                                    <path d="M40 18 C46 21, 50 28, 48 36 C46 42, 40 46, 36 44 C33 42, 37 35, 36 30 C35 25, 37 20, 40 18 Z" fill="#6BCB3D"/>
+                                    <ellipse cx="32" cy="32" rx="13" ry="26" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+                                    <line x1="6" y1="32" x2="58" y2="32" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+                                </svg>
+                            </span>
+                            <span>I</span>
+                        </div>
+                        <div class="bg-slateNavy text-white font-display font-bold text-xs sm:text-sm tracking-[0.18em] px-4 py-1.5 rounded-lg mt-1 shadow-md">
+                            UDARA QUALITAS INDEX
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIKA JAVASCRIPT LENGKAP -->
+    <script>
+        let splashTimer;
+
+        function closeSplash() {
+            clearTimeout(splashTimer);
+            document.getElementById('splash-overlay').classList.add('splash-hidden');
+        }
+
+        function replaySplash() {
+            const overlay = document.getElementById('splash-overlay');
+            const content = document.getElementById('splash-content');
+            
+            const clone = content.cloneNode(true);
+            content.parentNode.replaceChild(clone, content);
+            
+            overlay.classList.remove('splash-hidden');
+            clearTimeout(splashTimer);
+            splashTimer = setTimeout(closeSplash, 3800);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            splashTimer = setTimeout(closeSplash, 3800);
+        });
+
+        const uqiCategories = [
+            {
+                id: 0,
+                name: "Baik",
+                rangeLabel: "0 - 50",
+                min: 0,
+                max: 50,
+                sampleScore: 28,
+                color: "#7ED957",
+                textColor: "#166534",
+                badgeBg: "#DCFCE7",
+                isSafe: true,
+                safetyHeadline: "AMAN UNTUK DIHIRUP",
+                bannerBg: "bg-emerald-50 border-emerald-400 text-emerald-900",
+                iconBg: "bg-emerald-500",
+                iconSymbol: "✓",
+                impactCardClass: "bg-emerald-50/90 border-2 border-emerald-200",
+                impactTitleClass: "text-emerald-800",
+                defaultReason: "Kadar partikel polutan (PM2.5 dan PM10) sangat rendah karena minim asap kendaraan/industri dan banyaknya ruang hijau penghasil oksigen.",
+                defaultImpact: "Menyegarkan paru-paru, melancarkan aliran oksigen ke otak sehingga meningkatkan konsentrasi belajar, serta tidak menimbulkan iritasi saluran napas.",
+                defaultAdvice: "Sangat baik untuk berolahraga di luar ruangan, bersepeda, dan membuka jendela rumah."
+            },
+            {
+                id: 1,
+                name: "Sedang",
+                rangeLabel: "51 - 100",
+                min: 51,
+                max: 100,
+                sampleScore: 87,
+                color: "#FFDE59",
+                textColor: "#854D0E",
+                badgeBg: "#FEF9C3",
+                isSafe: true,
+                safetyHeadline: "MASIH AMAN UNTUK DIHIRUP",
+                bannerBg: "bg-yellow-50 border-yellow-400 text-yellow-950",
+                iconBg: "bg-yellow-500",
+                iconSymbol: "!",
+                impactCardClass: "bg-amber-50/90 border-2 border-amber-200",
+                impactTitleClass: "text-amber-800",
+                defaultReason: "Terdapat sedikit akumulasi debu jalanan dan emisi gas buang kendaraan bermotor perkotaan, namun masih dalam ambang batas toleransi lingkungan.",
+                defaultImpact: "Aman bagi masyarakat umum, tetapi penderita asma berat atau alergi debu mungkin merasakan sedikit gatal di tenggorokan bila beraktivitas berat.",
+                defaultAdvice: "Aktivitas luar ruangan tetap aman dilakukan; kelompok sensitif sebaiknya membawa obat pereda asma."
+            },
+            {
+                id: 2,
+                name: "Tidak Sehat (Sensitif)",
+                rangeLabel: "101 - 150",
+                min: 101,
+                max: 150,
+                sampleScore: 128,
+                color: "#FF914D",
+                textColor: "#9A3412",
+                badgeBg: "#FFEDD5",
+                isSafe: false,
+                safetyHeadline: "TIDAK AMAN BAGI KELOMPOK SENSITIF",
+                bannerBg: "bg-orange-50 border-orange-400 text-orange-950",
+                iconBg: "bg-orange-500",
+                iconSymbol: "⚠",
+                impactCardClass: "bg-orange-50/90 border-2 border-orange-300",
+                impactTitleClass: "text-orange-800",
+                defaultReason: "Kepadatan lalu lintas tinggi, aktivitas pabrik, atau cuaca kering tanpa angin menyebabkan partikel halus (PM2.5) tertahan di udara.",
+                defaultImpact: "Partikel halus mulai mengiritasi hidung dan tenggorokan, memicu batuk ringan, serta memperburuk gejala asma pada anak-anak dan lansia.",
+                defaultAdvice: "Gunakan masker medis saat di jalan raya dan kurangi durasi olahraga berat di luar ruangan."
+            },
+            {
+                id: 3,
+                name: "Tidak Sehat",
+                rangeLabel: "151 - 200",
+                min: 151,
+                max: 200,
+                sampleScore: 175,
+                color: "#FF5757",
+                textColor: "#991B1B",
+                badgeBg: "#FEE2E2",
+                isSafe: false,
+                safetyHeadline: "TIDAK AMAN UNTUK DIHIRUP",
+                bannerBg: "bg-red-50 border-red-400 text-red-950",
+                iconBg: "bg-red-500",
+                iconSymbol: "✕",
+                impactCardClass: "bg-red-50/90 border-2 border-red-300",
+                impactTitleClass: "text-red-800",
+                defaultReason: "Konsentrasi polutan PM2.5 dan gas CO/NO₂ melampaui baku mutu udara bersih akibat emisi industri intensif atau pembakaran terbuka.",
+                defaultImpact: "Partikel mikroskopik masuk ke bronkus paru-paru, menyebabkan sesak napas, mata perih, sakit kepala, dan menurunkan daya tahan saluran pernapasan.",
+                defaultAdvice: "Wajib memakai masker filtrasi (KN95/KF94) di luar rumah, tutup jendela, dan hindari aktivitas fisik di luar."
+            },
+            {
+                id: 4,
+                name: "Sangat Tidak Sehat",
+                rangeLabel: "201 - 300",
+                min: 201,
+                max: 300,
+                sampleScore: 245,
+                color: "#CB6CE6",
+                textColor: "#6B21A8",
+                badgeBg: "#F3E8FF",
+                isSafe: false,
+                safetyHeadline: "BAHAYA! SANGAT TIDAK AMAN DIHIRUP",
+                bannerBg: "bg-purple-50 border-purple-500 text-purple-950",
+                iconBg: "bg-purple-600",
+                iconSymbol: "☠",
+                impactCardClass: "bg-purple-50/90 border-2 border-purple-300",
+                impactTitleClass: "text-purple-900",
+                defaultReason: "Kabut asap tebal akibat kebakaran hutan/lahan (karhutla) atau polusi industri ekstrem yang terperangkap di atmosfer rendah.",
+                defaultImpact: "Menimbulkan peradangan akut pada alveolus paru-paru, mengi (napas berbunyi), nyeri dada, dan membahayakan sistem kardiovaskular.",
+                defaultAdvice: "Tetap berada di dalam ruangan tertutup, nyalakan penyaring udara (air purifier), dan gunakan respirator jika terpaksa keluar."
+            },
+            {
+                id: 5,
+                name: "Berbahaya",
+                rangeLabel: "301 - 500",
+                min: 301,
+                max: 500,
+                sampleScore: 380,
+                color: "#8C1D40",
+                textColor: "#FFFFFF",
+                badgeBg: "#8C1D40",
+                isSafe: false,
+                safetyHeadline: "DARURAT! BERBAHAYA BAGI NYAWA",
+                bannerBg: "bg-rose-100 border-rose-700 text-rose-950",
+                iconBg: "bg-rose-800",
+                iconSymbol: "☣",
+                impactCardClass: "bg-rose-100/90 border-2 border-rose-400",
+                impactTitleClass: "text-rose-900",
+                defaultReason: "Bencana kabut asap pekat atau kebocoran emisi beracun skala besar yang menutupi jarak pandang dan menjenuhkan udara dengan racun.",
+                defaultImpact: "Kerusakan jaringan paru-paru serius, keracunan karbon monoksida, gagal napas akut, dan berisiko fatal bagi seluruh populasi.",
+                defaultAdvice: "Evakuasi atau isolasi total di ruangan kedap asap, gunakan masker respirator ganda, dan segera hubungi layanan medis bila sesak."
+            }
+        ];
+
+        const citiesData = [
+            {
+                id: "tuban",
+                name: "Tuban",
+                province: "JAWA TIMUR",
+                score: 87,
+                pollutant: "PM2.5 & Debu Kapur",
+                reason: "Angin pesisir Laut Jawa membantu mengurai polusi, namun aktivitas transportasi jalur Pantura dan kawasan industri semen/kapur menyumbang debu partikulat sedang.",
+                impact: "Masih aman untuk aktivitas sekolah dan olahraga ringan, namun debu kapur halus dapat memicu bersin pada siswa yang sensitif.",
+                advice: "Gunakan masker saat berkendara di jalur Pantura dan perbanyak minum air putih."
+            },
+            {
+                id: "Jenu",
+                name: "Jenu",
+                province: "JAWA TIMUR",
+                score: 67,
+                pollutant: "PM10 (Debu Pesisir)",
+               reason: "Di lewati oleh jalur pantai utara",
+                impact: "Umumnya tidak berdampak buruk bagi orang sehat, tetapi dapat memicu tenggorokan terasa kering atau batuk ringan pada siswa penderita asma dan alergi debu",
+                advice: "Aman untuk aktivitas sekolah harian, namun penderita asma sebaiknya mengurangi olahraga lari jarak jauh"
+            },
+            {
+                id: "Latsari",
+                name: "Latsari",
+                province: "Jawa Timur",
+                score: 82,
+                pollutant: "PM2.5 & Emisi Kendaraan",
+                reason: "Aktivitas kendaraan pelajar dan wisatawan di pusat kota menghasilkan debu halus ringan, namun masih terbantu pepohonan kota.",
+                impact: "Umumnya tidak berdampak buruk bagi orang sehat, tetapi dapat memicu tenggorokan terasa kering atau batuk ringan pada siswa penderita asma dan alergi debu.",
+                advice: "Aman untuk aktivitas sekolah harian, namun penderita asma sebaiknya mengurangi olahraga lari jarak jauh di tepi jalan raya.erdapat sedikit akumulasi debu jalanan dan emisi gas buang kendaraan bermotor perkotaan, namun masih dalam batas toleransi lingkungan."
+            },
+            {
+                  id: "Semanding",
+                name: "Semanding",
+                province: "Jawa Timur",
+                score: 87,
+                pollutant: "PM2.5 & NO₂",
+                reason: "Aktivitas lalu lintas kendaraan bermotor dan kawasan industri perkotaan menyumbang debu halus, namun masih tertolong hembusan angin pesisir utara.",
+                impact: "Umumnya tidak berdampak buruk bagi orang sehat, tetapi dapat memicu tenggorokan terasa kering atau batuk ringan pada siswa penderita asma dan alergi debu.",
+                advice: "Aman untuk aktivitas sekolah harian, namun penderita asma sebaiknya mengurangi olahraga lari jarak jauh di tepi jalan raya."
+            },
+            {
+                 id: "Kerek",
+                name: "Kerek",
+                province: "Jawa Timur",
+                score: 138,
+                pollutant: "PM2.5 (Asap Pabrik)",
+                reason: "Konsentrasi partikel halus PM2.5 dan gas NO₂ mulai melebihi ambang batas aman akibat kepadatan lalu lintas atau cuaca minim angin.",
+                impact: "Menyebabkan iritasi tenggorokan, hidung tersumbat, mata perih, serta memicu serangan sesak napas atau mengi pada anak-anak, lansia, dan penderita asma.",
+                advice: "Kelompok sensitif (anak-anak & penderita asma) wajib memakai masker dan mengurangi aktivitas fisik berat di luar ruangan."
+            },
+            {
+                id: "Plumpang",
+                name: "Plumpang",
+                province: "Jawa Timur",
+                score: 154,
+                pollutant: "PM2.5 & Ozon",
+                reason: "Udara tercemar berat oleh asap kendaraan bermotor, emisi pabrik, atau pembakaran sampah terbuka yang menghasilkan partikel mikroskopik PM2.5.",
+                impact: "Partikel polutan dapat masuk jauh ke dalam bronkus dan alveolus paru-paru, memicu radang saluran pernapasan (ISPA), batuk terus-menerus, sakit kepala, dan cepat lelah.",
+                advice: "Wajib menggunakan masker medis atau KN95 saat berada di luar rumah dan hindari olahraga di lapangan terbuka."
+            },
+        ];
+
+        /* =========================================================
+           PENGGANTI FUNGSI GETFACESVG MENGGUNAKAN FILE ANDA
+           ========================================================= */
+        function getFaceSVG(levelIndex) {
+            // Daftar 6 gambar ekspresi dari file Anda untuk Level 0 sampai 5
+            const expressionImages = [
+                "Screenshot 2026-12-01 122206_2.png", // Level 0: Baik (Senyum cerah)[cite: 5]
+                "Screenshot 2026-12-01 122213.png",   // Level 1: Sedang (Netral)[cite: 6]
+                "Screenshot 2026-12-01 122156.png",   // Level 2: Tidak Sehat / Sensitif (Cemberut)[cite: 7]
+                "Screenshot 2026-12-02 083424.png",   // Level 3: Tidak Sehat (Masker Medis)[cite: 8]
+                "Screenshot 2026-12-02 083432.png",   // Level 4: Sangat Tidak Sehat (Respirator)[cite: 9]
+                "Screenshot 2026-12-02 083439.png"    // Level 5: Berbahaya (Masker Gas Full-Face)[cite: 10]
+            ];
+
+            const selectedImage = expressionImages[levelIndex] || expressionImages[0];
+
+            return `
+                <svg viewBox="0 0 100 100" class="w-full h-full rounded-2xl overflow-hidden shadow-inner bg-white">
+                    <image href="${selectedImage}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" />
+                </svg>
+            `;
+        }
+
+        const citySelect = document.getElementById('citySelect');
+        const uqiSlider = document.getElementById('uqiSlider');
+        const referenceColumns = document.getElementById('referenceColumns');
+
+        function getCategoryByScore(score) {
+            return uqiCategories.find(c => score >= c.min && score <= c.max) || uqiCategories[5];
+        }
+
+        function populateCityDropdown() {
+            citySelect.innerHTML = citiesData.map(city => 
+                `<option value="${city.id}">${city.name} — ${city.province} (UQI: ${city.score})</option>`
+            ).join('') + `<option value="manual">🎛️ Mode Simulasi Manual (Geser Slider)</option>`;
+        }
+
+        function renderReferenceTable(activeCategoryId) {
+            referenceColumns.innerHTML = uqiCategories.map(cat => {
+                const isActive = cat.id === activeCategoryId;
+                return `
+                    <div onclick="selectCategoryFromTable(${cat.id})" 
+                         class="cursor-pointer px-2.5 py-1 flex flex-col justify-between space-y-3 transition-all duration-200 ${isActive ? 'bg-sky-200/75 ring-2 ring-slateNavy rounded-xl scale-[1.02] shadow-md z-10' : 'hover:bg-white/60'}">
+                        
+                        <div class="h-12 rounded-lg shadow-inner flex items-center justify-center font-mono font-extrabold text-xs border border-black/10"
+                             style="background-color: ${cat.color}; color: ${cat.textColor};">
+                            ${cat.rangeLabel}
+                        </div>
+
+                        <div class="h-24 rounded-lg bg-white/85 p-2 flex flex-col items-center justify-center text-center shadow-2xs border border-slate-200/80">
+                            <span class="font-display font-bold text-xs sm:text-sm text-slateNavy leading-tight">
+                                ${cat.name}
+                            </span>
+                            <span class="mt-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${cat.isSafe ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${cat.isSafe ? 'AMAN' : 'TIDAK AMAN'}
+                            </span>
+                        </div>
+
+                        <div class="h-28 flex items-center justify-center p-1">
+                            <div class="w-20 h-20">
+                                ${getFaceSVG(cat.id)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateDashboard({ score, name, province, pollutant, reason, impact, advice }) {
+            const cat = getCategoryByScore(score);
+
+            document.getElementById('regionProvince').textContent = province;
+            document.getElementById('regionName').textContent = name;
+            document.getElementById('uqiScoreDisplay').textContent = score;
+            document.getElementById('sliderValueLabel').textContent = `UQI: ${score}`;
+            uqiSlider.value = score;
+
+            const badge = document.getElementById('categoryBadge');
+            badge.textContent = `${cat.name} (${cat.rangeLabel})`;
+            badge.style.backgroundColor = cat.color;
+            badge.style.color = cat.textColor;
+
+            document.getElementById('pollutantTag').textContent = `Polutan Utama: ${pollutant}`;
+            document.getElementById('heroFaceContainer').innerHTML = getFaceSVG(cat.id);
+
+            const banner = document.getElementById('safetyBanner');
+            const icon = document.getElementById('safetyIcon');
+            banner.className = `flex items-center gap-3.5 p-4 rounded-2xl border-2 transition-colors duration-300 ${cat.bannerBg}`;
+            icon.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white font-bold text-xl shadow-sm ${cat.iconBg}`;
+            icon.textContent = cat.iconSymbol;
+            document.getElementById('safetyHeadline').textContent = cat.safetyHeadline;
+
+            const impactCard = document.getElementById('impactCard');
+            const impactTitle = document.getElementById('impactTitle');
+            impactCard.className = `rounded-2xl p-4 flex flex-col justify-between transition-colors duration-300 ${cat.impactCardClass}`;
+            impactTitle.className = `text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${cat.impactTitleClass}`;
+
+            document.getElementById('reasonText').textContent = reason || cat.defaultReason;
+            document.getElementById('healthImpactText').textContent = impact || cat.defaultImpact;
+            document.getElementById('adviceText').textContent = advice || cat.defaultAdvice;
+
+            renderReferenceTable(cat.id);
+        }
+
+        citySelect.addEventListener('change', (e) => {
+            const selected = citiesData.find(c => c.id === e.target.value);
+            if (selected) {
+                updateDashboard(selected);
+            }
+        });
+
+        uqiSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            const cat = getCategoryByScore(val);
+            citySelect.value = 'manual';
+            updateDashboard({
+                score: val,
+                name: `Simulasi Tingkat "${cat.name}"`,
+                province: "UJI COBA INTERAKTIF",
+                pollutant: "PM2.5, PM10, CO & NO₂",
+                reason: cat.defaultReason,
+                impact: cat.defaultImpact,
+                advice: cat.defaultAdvice
+            });
+        });
+
+        function selectCategoryFromTable(catId) {
+            const cat = uqiCategories[catId];
+            citySelect.value = 'manual';
+            updateDashboard({
+                score: cat.sampleScore,
+                name: `Tingkat: ${cat.name}`,
+                province: `RENTANG SKOR ${cat.rangeLabel}`,
+                pollutant: "PM2.5, PM10, CO & NO₂",
+                reason: cat.defaultReason,
+                impact: cat.defaultImpact,
+                advice: cat.defaultAdvice
+            });
+        }
+
+        populateCityDropdown();
+        updateDashboard(citiesData[0]);
+    </script>
+</body>
+</html>
